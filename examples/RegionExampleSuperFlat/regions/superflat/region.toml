@@ -1,0 +1,11 @@
+heightMeters = 8192
+levelDescriptionKey = "region.superflat.description"
+levelNameKey = "region.superflat.name"
+name = "superflat"
+widthMeters = 8192
+
+[imageSlots]
+"ui.browseSellSheet" = "images/browse-sell-sheet.png"
+"ui.isometricMap" = "images/map.png"
+"ui.loadingBackdrop" = "images/loading-backdrop.png"
+"ui.thumb" = "images/thumb.png"

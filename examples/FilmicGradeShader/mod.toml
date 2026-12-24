@@ -1,0 +1,16 @@
+schemaVersion = 2
+format = "simoder.authoring"
+requiredCapabilities = ["renderer.shader"]
+
+[metadata]
+id = "simoder.filmic-grade"
+name = "Filmic Grade (Shader PoC)"
+author = "Simoder"
+version = "0.1.0"
+description = "Warm golden-hour HDR-to-LDR filmic grade via a renderer shader pack (PoC)"
+
+[scripts]
+language = "luau"
+entry = "scripts/init.luau"
+memoryMiB = 8
+budgetMs = 2

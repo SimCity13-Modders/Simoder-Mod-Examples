@@ -3,3 +3,8 @@
 /sdk.lock.json -text
 /examples/BaseApiExample/scripts/init.luau -text
 /tests/fixtures/base/task-profile.luau -text
+# Preserve the shader-pack bytes: pack.toml pins SHA-256 over the HLSL payload sources.
+/examples/FilmicGradeShader/shader-packs/filmic-grade/pack.toml -text
+/examples/FilmicGradeShader/shader-packs/filmic-grade/shaders/filmic_grade.hlsl -text
+/examples/FilmicGradeShader/shader-packs/filmic-grade/shaders/filmic_tint.hlsl -text
+/examples/FilmicGradeShader/shader-packs/filmic-grade/shaders/hejl_grade.hlsl -text

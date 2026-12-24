@@ -1,0 +1,13 @@
+deposits = ["city.deposits.coal", "city.deposits.ore", "city.deposits.oil", "city.deposits.water"]
+descriptionKey = "city.superflat-city.description"
+heightMeters = 8192
+name = "superflat-city"
+nameKey = "city.superflat-city.name"
+rasterHeight = 1024
+rasterWidth = 1024
+widthMeters = 8192
+
+[rasters]
+"deposits.oil" = 1024
+"deposits.ore" = 1024
+"terrain.height" = 1024

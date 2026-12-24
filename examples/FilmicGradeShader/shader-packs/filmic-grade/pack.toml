@@ -1,0 +1,109 @@
+# Filmic Grade - shader pack for the renderer bridge (schema 1, HLSL-only v1).
+#
+# Effect: warm "golden hour" colour grade applied after the game's retail HDR->LDR tonemap, so
+# the whole 3D scene (sky, terrain, buildings, roads) shifts without touching game data, physics
+# or UI drawn after the tonemap. See ../../README.md for the mod overview, verification status and
+# A/B instructions.
+#
+# INSTALL: the pack directory name MUST equal pack.id. This file already lives at the mod-owned
+# location <mod>/shader-packs/filmic-grade/ and the mod manifest declares the renderer.shader
+# capability. The host discovers packs only below an ENABLED mod's shader-packs/ directory, or
+# standalone packs under <game_root>/simoder/shader-packs/filmic-grade/. Do NOT add analysis, evidence
+# or documentation files to this directory: pack validation accepts only pack.toml and shaders/** and
+# rejects the whole pack otherwise.
+# The pack starts inactive (`BRIDGE init ... active=none`); select it through Base
+# `api.renderer.select("filmic-grade")` (scripts/init.luau does this on enable) or the host renderer
+# tools (`simoder.renderer.select`), then validate with `simoder.renderer.validate`.
+#
+# DEFAULT OVERRIDES (active in this file)
+#   1. filmicMapPS   (primary, standard in-city view)  -> shaders/filmic_grade.hlsl
+#   2. hejlToneMapPS (secondary, DoF/TAA city view)    -> shaders/hejl_grade.hlsl
+# Both apply the same warm/saturation/contrast grade. For a single-pass first test, comment out
+# or delete the second [[overrides]] block. For the smallest A/B (retail tonemap + one warm tint
+# multiply only), comment out BOTH active blocks and uncomment the filmic_tint block at the bottom
+# of this file; its payload sha256 is already correct for shaders/filmic_tint.hlsl.
+#
+# HASH PROVENANCE
+#   game_build / game_file_sha256 / game_text_sha256: supported retail build pin from
+#     Simoder crates/simoder-d3d9/src/config.rs (SUPPORTED_GAME_VERSION / _FILE_SHA256 / _TEXT_SHA256).
+#   target.sha256/bytes/id: computed from the retail 0x40212004 cache program bytes (q0..q3).
+#     Both targets are byte-identical in all four caches and in the upstream-expected q0; the live
+#     draw-capture prefix FNV + byte length match (0a142cd7ce0d43cc/1480 and fb346b63151455a3/952),
+#     so the full baseline SHA-256 is evidence-derived, not a placeholder. Confirm once live against
+#     `BRIDGE program ... sha256=` / `BRIDGE target-miss ... observed=`; if the live bytes differ,
+#     the bridge fails closed to retail and logs the observed identity - pin that value here.
+#   payload.sha256: SHA-256 of the HLSL source files in shaders/. Update it whenever a shader is
+#     edited, or reload/refresh rejects the pack.
+
+schema = 1
+
+[pack]
+id = "filmic-grade"
+name = "Filmic Grade (warm golden-hour)"
+version = "0.1.0"
+game_build = "10.3.6.0"
+game_file_sha256 = "4e5f136a7bf58a52c4b97ed9c9a615a118d4a696e13aa8caa6a0a51fd4516d35"
+game_text_sha256 = "d187c19201972abebcaa2fa5d8e38263d7a0b0fc3b6803d646636afb14c49d39"
+
+# -------------------------------------------------------------------------------------------------
+# Primary target: RenderScript 'filmicMapPS' - full-screen Hejl tonemap + gamma, HDR -> LDR A8R8G8B8.
+# Draws once per frame in the standard in-city view (capture frames 5384..5387, 3840x2160).
+#   q0 0x00614DA2 | q1 0x0062D315 | q2 0x00652071 | q3 0x00654037 (same bytes in every cache)
+# Contract: sampler map s0; sunSky c0..c8 (reads c8.w = mSunColor.w); mGammaAndFogInfo c10 (reads
+# c10.x = gamma); input v0.xy (TEXCOORD0); output oC0 rgb, alpha 1. No samplers/constants added.
+# -------------------------------------------------------------------------------------------------
+[[overrides]]
+[overrides.target]
+stage = "ps"
+match = "baseline"
+sha256 = "716b0f06a2fc6eb1b7cccfc44a2d0fd0962a7ff557ad61216bf7068dd98cabdc"
+bytes = 1480
+id = "ps3:547fe6871bf61ade:1480"
+role = "sky"
+
+[overrides.payload]
+kind = "hlsl"
+source = "shaders/filmic_grade.hlsl"
+entry = "main"
+sha256 = "7c8ae613bbb97eba11444027d00a99969580311a994970513b90ce718007e6f3"
+
+# -------------------------------------------------------------------------------------------------
+# Secondary target: RenderScript 'hejlToneMapPS' - gamma-only tonemap, HDR -> LDR A8R8G8B8.
+# Draws in the other city view (DoF/TAA chain, capture frames 4936..4945). Optional coverage so
+# both view modes receive the same grade; delete this whole [[overrides]] block for a single-pass
+# first test. Contract: sampler map s0; mGammaAndFogInfo c10 (reads c10.x); v0.xy -> oC0 rgb, a=1.
+#   q0 0x006153D8 | q1 0x0062D94B | q2 0x006526A7 | q3 0x0065466D (same bytes in every cache)
+# -------------------------------------------------------------------------------------------------
+[[overrides]]
+[overrides.target]
+stage = "ps"
+match = "baseline"
+sha256 = "c71fda8f366e639692a2fd0d919c8dc5afc7b4c1e4e75e290b7fffcaee345ece"
+bytes = 952
+id = "ps3:be89135ce95444aa:952"
+role = "sky"
+
+[overrides.payload]
+kind = "hlsl"
+source = "shaders/hejl_grade.hlsl"
+entry = "main"
+sha256 = "56b360c3dae82b373dbd34abf1f2c6dcad15943ee9ce876f8e02c188bc8afa5a"
+
+# -------------------------------------------------------------------------------------------------
+# Minimal first A/B (smallest safe effect): comment out the two overrides above and use this block
+# instead - retail tonemap + one warm tint multiply (21 vs 20 instruction slots). Target is still
+# filmicMapPS; the payload sha256 below is already correct for shaders/filmic_tint.hlsl.
+#
+# [[overrides]]
+# [overrides.target]
+# stage = "ps"
+# match = "baseline"
+# sha256 = "716b0f06a2fc6eb1b7cccfc44a2d0fd0962a7ff557ad61216bf7068dd98cabdc"
+# bytes = 1480
+# id = "ps3:547fe6871bf61ade:1480"
+# role = "sky"
+# [overrides.payload]
+# kind = "hlsl"
+# source = "shaders/filmic_tint.hlsl"
+# entry = "main"
+# sha256 = "e2f261c184e60535e0f31479486a073abd1c288803747845fbdadf6b8be72a5d"

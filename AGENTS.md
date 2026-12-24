@@ -1,6 +1,6 @@
 # Example repository rules
 
-- This repository owns the existing authored example mods only. It does not own the loader, SDK, compiler, MCP service, templates or workspace composer.
+- This repository owns the existing authored example mods only. It does not own the loader, SDK, compiler, MCP service, templates, workspace composer or host/Base conformance fixtures.
 - Keep private investigation, audit evidence and generated fixtures in ignored `.analysis/`. Do not commit game assets, binaries, caches or credentials.
 - Preserve original notices and source provenance. MIT permission does not remove copyright attribution requirements.
 - Document authored code with Doxygen-style `@summary` and relevant parameter/return annotations; do not add TODO placeholders.
