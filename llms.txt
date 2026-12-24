@@ -3,7 +3,8 @@
 - [Repository guide](README.md): provenance, current compatibility, build/test/install and ownership.
 - [Agent rules](AGENTS.md): preservation, evidence and contribution boundaries.
 - [Luau example](examples/LuauExample/mod.toml): isolated Luau callbacks and local module import.
-- [PROP API example](examples/PropApiExample/mod.toml): existing owner-scoped scalar override declarations.
-- [Declarative example](examples/TOMLExample/mod.toml): current TOML patch format.
-- [Legacy TypeScript example](examples/TypeScriptExample/mod.toml): current external TypeScriptToLua workflow, not future JavaScript support.
+- [PROP API example](examples/PropApiExample/mod.toml): owner-scoped scalar override through `api.props` using canonical `building.sanitizer` / `prop.upkeep_cost` symbols.
+- [Declarative example](examples/TOMLExample/mod.toml): current TOML `[[patches]]` format using canonical `building.sanitizer` / `prop.upkeep_cost` symbols.
+- [TypeScript-authored example](examples/TypeScriptExample/mod.toml): authored in TypeScript, compiled to Luau by the pinned SDK pipeline — this is not JavaScript runtime support.
+- [Filmic Grade shader pack](examples/FilmicGradeShader/README.md): renderer-bridge shader pack (`renderer.shader` capability) selected through the Alpha 0.4 Base `api.renderer` facade; repository tests validate it offline, and live verification is recorded on the Alpha 0.4 renderer-bridge lineage (not re-run on the final Alpha 0.4 release candidate).
 - [Validation](tests/test_examples.py): semantic source and package-layout checks, no game execution.

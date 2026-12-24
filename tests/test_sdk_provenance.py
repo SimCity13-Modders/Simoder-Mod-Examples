@@ -41,16 +41,16 @@ def load_lock(root):
             'Invalid SDK lock schema version')
     for key in keys - {'schema_version', 'profile'}:
         require(type(lock[key]) is str, 'Invalid SDK lock field type: ' + key)
-    require(lock['repository'] in ('https://github.com/SimCity13-Modders/Simoder-SDK.git', 'git@TailedKarpier:MiamiCenter/Simoder-SDK.git')
+    require(lock['repository'] == 'https://github.com/SimCity13-Modders/Simoder-SDK.git'
             and lock['canonical_path'] == 'TypeScript/simoder.d.ts'
             and lock['vendored_path'] == 'examples/TypeScriptExample/scripts/simoder.d.ts'
-            and lock['package_version'] == '0.2.0', 'Invalid SDK lock identity')
+            and lock['package_version'] == '0.4.0', 'Invalid SDK lock identity')
     require(re.fullmatch(r'[0-9a-f]{40}', lock['revision']) is not None, 'Invalid SDK revision')
     profile = lock['profile']
     require(type(profile) is dict and set(profile) == {'name', 'declaration_path',
             'declaration_sha256', 'guide_path', 'guide_sha256'}, 'Invalid SDK profile schema keys')
     require(all(type(value) is str for value in profile.values()), 'Invalid SDK profile field type')
-    require(profile['name'] == 'base-luau-alpha-v1' and profile['declaration_path'] == 'Luau/base.d.luau'
+    require(profile['name'] == 'api-luau-alpha-v1' and profile['declaration_path'] == 'Luau/api.d.luau'
             and profile['guide_path'] == 'Luau/BASE_API.md', 'Invalid SDK profile identity')
     for value in (lock['sha256'], lock['manifest_sha256'], profile['declaration_sha256'], profile['guide_sha256']):
         require(re.fullmatch(r'[0-9a-f]{64}', value) is not None, 'Invalid SDK SHA-256')
@@ -76,7 +76,7 @@ def verify(sdk_source, root=None):
         profile = lock['profile']
         require(manifest['profiles'][profile['name']] == {
             'language': 'luau', 'declaration': profile['declaration_path'], 'guide': profile['guide_path'],
-            'availability': 'native-bound-host', 'compatibility': 'alpha'}, 'SDK manifest profile mismatch')
+            'availability': 'host-built-api', 'compatibility': 'alpha'}, 'SDK manifest profile mismatch')
         for kind in ('declaration', 'guide'):
             path, expected = profile[kind + '_path'], profile[kind + '_sha256']
             require(manifest['files'][path] == expected and digest(sdk / path) == expected,

@@ -1,0 +1,15 @@
+schemaVersion = 2
+format = "simoder.authoring"
+
+[metadata]
+id = "simoder.region-env-probe"
+name = "Region Environment Probe"
+author = "Simoder"
+version = "0.1.0-alpha"
+description = "Registers the environment of the Clearwater test city so automatic adoption can be observed"
+
+[scripts]
+language = "luau"
+entry = "scripts/init.luau"
+memoryMiB = 8
+budgetMs = 2

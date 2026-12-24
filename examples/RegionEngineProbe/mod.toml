@@ -1,0 +1,15 @@
+schemaVersion = 2
+format = "simoder.authoring"
+
+[metadata]
+id = "simoder.region-engine-probe"
+name = "Region Engine Probe"
+author = "Simoder"
+version = "0.1.0-alpha"
+description = "Registers a 4 km environment and toggles the engine selection on demand"
+
+[scripts]
+language = "luau"
+entry = "scripts/init.luau"
+memoryMiB = 8
+budgetMs = 2
